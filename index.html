@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage student grades, track pass rates, and maintain records with local storage.">
+    <meta name="theme-color" content="#0d7a4f">
+    <title>Student Grade Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="container">
+        <aside class="sidebar" aria-label="Application branding">
+            <div class="sidebar-inner">
+                <div class="logo" aria-hidden="true">SG</div>
+                <p class="sidebar-title">
+                    <span class="sidebar-title-line">Student</span>
+                    <span class="sidebar-title-line sidebar-title-line--accent">Grades</span>
+                </p>
+            </div>
+        </aside>
+
+        <main class="main" id="main-content">
+            <header class="topbar">
+                <div class="topbar-intro">
+                    <p class="eyebrow">Grade portal</p>
+                    <h1>Welcome!</h1>
+                </div>
+            </header>
+
+            <section class="cards" aria-label="Summary statistics">
+                <article class="card card--accent">
+                    <h2 class="card-label">Total students</h2>
+                    <p class="card-value" id="totalStudents">0</p>
+                </article>
+                <article class="card card--pass">
+                    <h2 class="card-label">Passed</h2>
+                    <p class="card-value card-value--pass" id="passedStudents">0</p>
+                </article>
+                <article class="card card--fail">
+                    <h2 class="card-label">Failed</h2>
+                    <p class="card-value card-value--fail" id="failedStudents">0</p>
+                </article>
+            </section>
+
+            <section class="form-section" aria-labelledby="add-record-heading">
+                <h2 id="add-record-heading">Add student record</h2>
+                <form class="form-grid" id="studentForm" onsubmit="event.preventDefault(); addStudent();">
+                    <div class="field">
+                        <label for="studentName">Student name</label>
+                        <input type="text" id="studentName" placeholder="Enter Name" autocomplete="name">
+                    </div>
+                    <div class="field">
+                        <label for="studentId">Student ID</label>
+                        <input type="text" id="studentId" placeholder="Enter ID" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="course">Subject</label>
+                        <input type="text" id="course" placeholder="Enter Subject">
+                    </div>
+                    <div class="field field--grade">
+                        <label for="midterm">Midterm Grade</label>
+                        <input type="text" id="midterm" placeholder="Enter Grade" inputmode="decimal" autocomplete="off">
+                        <p class="grade-preview" id="midtermPreview" aria-live="polite"></p>
+                    </div>
+                    <div class="field field--grade">
+                        <label for="final">Final Grade</label>
+                        <input type="text" id="final" placeholder="Enter Grade" inputmode="decimal" autocomplete="off">
+                        <p class="grade-preview" id="finalPreview" aria-live="polite"></p>
+                    </div>
+                    <div class="field field--submit">
+                        <span class="field-spacer" aria-hidden="true"></span>
+                        <button type="submit" class="btn btn--primary">Add student</button>
+                    </div>
+                </form>
+                <div class="error" id="error" role="alert" aria-live="polite"></div>
+            </section>
+
+            <section class="table-section" aria-labelledby="records-heading">
+                <div class="table-top">
+                    <div class="table-heading-block">
+                        <h2 id="records-heading">Student records</h2>
+                        <p class="table-subtitle" id="tableSubtitle" aria-live="polite"></p>
+                    </div>
+                    <div class="record-search search-box" role="search" aria-label="Filter student records">
+                        <label for="searchInput" class="visually-hidden">Search students</label>
+                        <span class="search-icon" aria-hidden="true"></span>
+                        <input type="search"
+                               id="searchInput"
+                               placeholder="Search by name or ID…"
+                               autocomplete="off"
+                               oninput="searchStudent()">
+                    </div>
+                    <div class="table-actions">
+                        <div class="table-controls">
+                            <label for="sortSelect" class="sort-label">Sort by</label>
+                            <select id="sortSelect" onchange="sortStudents(this.value)">
+                                <option value="">Default order</option>
+                                <option value="name">Name</option>
+                                <option value="average">Average</option>
+                                <option value="midterm">Midterm Grade</option>
+                                <option value="final">Final Grade</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn--ghost" id="exportCsvBtn">Export Word</button>
+                    </div>
+                </div>
+                <div class="table-wrap table-wrap--stackable">
+                    <table>
+                        <caption class="visually-hidden">List of students with grades and status</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">ID</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Midterm</th>
+                                <th scope="col">Final</th>
+                                <th scope="col">Average</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="site-footer">
+                <p><center> &copy; 2026 Student Grade Manager. All Rights Reserved.</center></p>
+            </footer>
+        </main>
+    </div>
+
+    <div class="modal" id="deleteModal" hidden>
+        <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"></div>
+        <div class="modal-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitle"
+             aria-describedby="modalBody">
+            <h3 class="modal-title" id="modalTitle"></h3>
+            <p class="modal-body" id="modalBody"></p>
+            <div class="modal-actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
